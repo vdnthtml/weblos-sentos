@@ -1,0 +1,237 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { FileDropZone } from '@/components/video/FileDropZone';
+import { useAuth } from '@/contexts/AuthContext';
+import Link from 'next/link';
+import { useEffect } from 'react';
+
+export default function HomePage() {
+  const router = useRouter();
+  const { isAuthenticated, user, isLoading, logout, login } = useAuth();
+  
+  // Debug auth state
+  console.log('🏠 HomePage render - Auth state:', { 
+    isAuthenticated, 
+    isLoading, 
+    hasUser: !!user,
+    userName: user?.name,
+    userEmail: user?.email
+  });
+
+  // Handle OAuth callback with tokens in URL
+  useEffect(() => {
+    const handleOAuthCallback = async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const authSuccess = urlParams.get('auth');
+      const tokensParam = urlParams.get('tokens');
+      
+      if (authSuccess === 'success' && tokensParam) {
+        try {
+          console.log('🔐 Processing OAuth tokens from URL...');
+          
+          // Decode tokens from URL (browser-compatible base64 decoding)
+          const decodedString = atob(decodeURIComponent(tokensParam));
+          const tokenData = JSON.parse(decodedString);
+          
+          console.log('✅ Tokens decoded successfully');
+          
+          // Store tokens in localStorage
+          if (tokenData.accessToken) {
+            localStorage.setItem('accessToken', tokenData.accessToken);
+            localStorage.setItem('idToken', tokenData.idToken);
+            localStorage.setItem('refreshToken', tokenData.refreshToken);
+          }
+          
+          if (tokenData.user) {
+            localStorage.setItem('user', JSON.stringify(tokenData.user));
+            localStorage.setItem('isAuth', 'true');
+          }
+          
+          console.log('✅ OAuth login complete - user:', tokenData.user?.email);
+          
+          // Trigger auth context login
+          if (tokenData.accessToken) {
+            await login({
+              accessToken: tokenData.accessToken,
+              idToken: tokenData.idToken,
+              refreshToken: tokenData.refreshToken
+            });
+          }
+          
+          // Clean URL
+          window.history.replaceState({}, document.title, '/');
+          
+          console.log('✅ OAuth callback handled successfully');
+        } catch (error) {
+          console.error('❌ Error processing OAuth tokens:', error);
+        }
+      }
+    };
+    
+    handleOAuthCallback();
+  }, [login]);
+
+  return (
+    <div className="min-h-screen bg-bg-main">
+      {/* Background Gradient */}
+      <div className="fixed inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 pointer-events-none animate-gradient-shift" />
+
+      {/* Header */}
+      <header className="relative z-10 px-4 py-4">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-gradient">
+            Helixar
+          </h1>
+          <div className="flex items-center gap-4">
+            {isLoading ? (
+              <div className="flex items-center gap-2">
+                <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
+                <span className="text-sm text-gray-500">Loading...</span>
+              </div>
+            ) : isAuthenticated ? (
+              <>
+                {user && (
+                  <span className="text-sm text-gray-600">
+                    {user.name || user.email}
+                  </span>
+                )}
+                <Link 
+                  href="/dashboard"
+                  className="px-4 py-2 text-sm text-text-pri hover:text-primary transition-colors font-medium"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  onClick={logout}
+                  className="px-6 py-2 text-sm bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg font-medium hover:shadow-lg transition-all"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link 
+                  href="/auth"
+                  className="px-4 py-2 text-sm text-text-pri hover:text-primary transition-colors font-medium"
+                >
+                  Login
+                </Link>
+                <Link 
+                  href="/auth"
+                  className="px-6 py-2 text-sm bg-gradient-to-r from-primary to-secondary text-white rounded-lg font-medium hover:shadow-lg transition-all"
+                >
+                  Sign Up
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Content */}
+      <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-80px)] px-4">
+        {/* Logo/Title */}
+        <div className="text-center mb-12">
+          <h2 className="text-4xl md:text-6xl font-bold text-gradient mb-6 animate-logo-glow">
+            AI-Powered Video Analysis
+          </h2>
+          <p className="max-w-3xl text-center text-xl md:text-2xl font-semibold text-text-pri">
+            Upload your video. Helixar understands your story scene by scene.
+          </p>
+        </div>
+
+        {/* Upload Section */}
+        <div className="w-full max-w-2xl mb-12">
+          {!isAuthenticated ? (
+            <div 
+              onClick={(e) => {
+                e.preventDefault();
+                console.log('🚫 Not authenticated - redirecting to /auth');
+                router.push('/auth');
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                console.log('🚫 Not authenticated - redirecting to /auth (drop)');
+                router.push('/auth');
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+              }}
+              className="cursor-pointer"
+            >
+              <FileDropZone />
+            </div>
+          ) : (
+            <>
+              {console.log('✅ Authenticated - showing normal FileDropZone')}
+              <FileDropZone />
+            </>
+          )}
+        </div>
+
+        {/* How It Works */}
+        <div className="w-full max-w-4xl mb-8">
+          <h3 className="text-2xl md:text-3xl font-bold text-center text-text-pri mb-8">
+            HOW IT WORKS
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="glass rounded-2xl p-6 border border-border-col hover:border-primary transition-all duration-300 text-center">
+              <div className="text-5xl mb-4">📤</div>
+              <h4 className="text-lg font-semibold text-text-pri mb-2">
+                Drop your video
+              </h4>
+              <p className="text-sm text-text-mut">
+                Upload your content easily
+              </p>
+            </div>
+
+            <div className="glass rounded-2xl p-6 border border-border-col hover:border-primary transition-all duration-300 text-center">
+              <div className="text-5xl mb-4">🎬</div>
+              <h4 className="text-lg font-semibold text-text-pri mb-2">
+                Helixar breaks it into scenes
+              </h4>
+              <p className="text-sm text-text-mut">
+                AI analyzes each moment
+              </p>
+            </div>
+
+            <div className="glass rounded-2xl p-6 border border-border-col hover:border-primary transition-all duration-300 text-center">
+              <div className="text-5xl mb-4">📊</div>
+              <h4 className="text-lg font-semibold text-text-pri mb-2">
+                Get your content report
+              </h4>
+              <p className="text-sm text-text-mut">
+                Detailed insights delivered
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Tech Stack */}
+        <div className="mt-16 text-center">
+          <p className="text-sm text-text-mut mb-4">
+            Powered by
+          </p>
+          <div className="flex flex-wrap justify-center gap-4 text-xs text-text-mut">
+            <span className="px-3 py-1 bg-white rounded-full border border-border-col">
+              Next.js 14
+            </span>
+            <span className="px-3 py-1 bg-white rounded-full border border-border-col">
+              AWS Bedrock
+            </span>
+            <span className="px-3 py-1 bg-white rounded-full border border-border-col">
+              Helixar AI
+            </span>
+            <span className="px-3 py-1 bg-white rounded-full border border-border-col">
+              Step Functions
+            </span>
+            <span className="px-3 py-1 bg-white rounded-full border border-border-col">
+              TypeScript
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

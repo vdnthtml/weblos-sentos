@@ -1,0 +1,13 @@
+# Helixar - robots.txt
+# Allow all search engines to crawl the site
+
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://www.helixar.pro/sitemap.xml
+
+# Disallow admin/API routes (not for public indexing)
+Disallow: /api/
+Disallow: /_next/
+Disallow: /auth/callback
