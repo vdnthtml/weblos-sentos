@@ -23,12 +23,19 @@ const Sidebar: React.FC<SidebarProps> = ({ activeSection, onNavigate }) => {
             className="w-full md:w-60 lg:w-[270px] xl:w-[18vw] xl:max-w-[320px] flex-shrink-0 h-full flex flex-col justify-between border-r border-gray-200 bg-white z-20 transition-all duration-300"
             style={{ paddingLeft: '50px', paddingRight: '50px', paddingTop: '3px', paddingBottom: '3px' }}
         >
-            {/* Logo Area at Top */}
-            <div
-                onClick={() => onNavigate('cofounder')}
-                className="w-32 h-32 md:w-48 md:h-48 relative group cursor-pointer transition-transform hover:scale-105 duration-300 flex-shrink-0 flex items-start pt-10"
-            >
-                <span className="helixar-logo-text">Helixar</span>
+            <div className="sidebar-brand-slot">
+                <button
+                    type="button"
+                    onClick={() => onNavigate('cofounder')}
+                    className="sidebar-brand-button"
+                    aria-label="Go to Helixar home"
+                >
+                    <img
+                        src="/images/helixar-brand-mark-transparent.png"
+                        alt="Helixar"
+                        className="sidebar-brand-mark"
+                    />
+                </button>
             </div>
 
             {/* Navigation - At the bottom, positioned more to the right */}

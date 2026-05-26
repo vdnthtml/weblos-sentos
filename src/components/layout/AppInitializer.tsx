@@ -16,6 +16,9 @@ export function AppInitializer({ children }: { children: React.ReactNode }) {
   const [isInitialized, setIsInitialized] = useState(false);
   const hasChecked = useRef(false);
   const lastPathname = useRef(pathname);
+  const publicRoutes = ['/', '/pricing', '/about', '/terms', '/privacy'];
+  const isPublicRoute = publicRoutes.includes(pathname || '');
+  const isAuthRoute = pathname?.startsWith('/auth');
 
   // Helper: Check cached onboarding status
   const getCachedOnboardingStatus = (): 'complete' | 'skipped' | null => {
@@ -85,21 +88,19 @@ export function AppInitializer({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const initializeApp = async () => {
-      // Wait for auth to finish loading
-      if (authLoading) return;
-
       // Prevent multiple runs for same pathname
       if (hasChecked.current) return;
       hasChecked.current = true;
 
-      // Public routes that don't require auth checks
-      const publicRoutes = ['/', '/pricing', '/about', '/terms', '/privacy'];
-      const isPublicRoute = publicRoutes.includes(pathname || '');
-      const isAuthRoute = pathname?.startsWith('/auth');
-
       // 🚀 FAST PATH: Public routes (not auth) - render immediately
       if (isPublicRoute) {
         setIsInitialized(true);
+        return;
+      }
+
+      // Wait for auth to finish loading only on non-public routes
+      if (authLoading) {
+        hasChecked.current = false;
         return;
       }
 
@@ -166,10 +167,10 @@ export function AppInitializer({ children }: { children: React.ReactNode }) {
     };
 
     initializeApp();
-  }, [authLoading, pathname, router, isAuthenticated, user]);
+  }, [authLoading, pathname, router, isAuthenticated, user, isPublicRoute, isAuthRoute]);
 
   // Show loading while determining destination
-  if (!isInitialized || authLoading) {
+  if (!isInitialized || (authLoading && !isPublicRoute)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-black">
         <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
@@ -179,4 +180,3 @@ export function AppInitializer({ children }: { children: React.ReactNode }) {
 
   return <>{children}</>;
 }
-

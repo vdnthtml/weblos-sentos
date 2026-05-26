@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { initializePaddle, Paddle } from '@paddle/paddle-js';
 
 import { useAuth } from '@/contexts/AuthContext';
+import DitherShaderDemo from '@/components/dither-shader-demo';
 
 const pricingFaqs = [
   {
@@ -61,9 +62,12 @@ export default function PricingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-sans text-gray-900 overflow-y-auto custom-scrollbar animate-in fade-in duration-500">
+    <div className="relative isolate min-h-screen bg-white flex flex-col font-sans text-gray-900 overflow-x-hidden animate-in fade-in duration-500">
+      <DitherShaderDemo className="fixed inset-0 z-0 opacity-[0.5]" />
+      <div className="pointer-events-none fixed inset-0 z-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.25)_0%,rgba(255,255,255,0.48)_45%,rgba(255,255,255,0.78)_100%)]" aria-hidden="true" />
+
       {/* Header */}
-      <header className="flex justify-between items-center py-6 px-6 md:px-8 lg:px-16 sticky top-0 bg-white/95 backdrop-blur-sm z-30">
+      <header className="fixed top-4 left-1/2 w-[calc(100%-2rem)] md:w-[calc(100%-4rem)] max-w-[1200px] -translate-x-1/2 flex justify-between items-center py-3 px-5 md:px-6 lg:px-8 rounded-full bg-white/78 backdrop-blur-2xl border border-white/70 shadow-[0_12px_40px_rgba(17,17,16,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] z-50">
         <Link href="/" className="cursor-pointer hover:opacity-70 transition-opacity">
           <h1 className="text-[28px] font-serif tracking-tight text-gray-900">Helixar</h1>
         </Link>
@@ -85,7 +89,7 @@ export default function PricingPage() {
         </div>
       </header>
 
-      <div className="flex-1 px-6 md:px-8 lg:px-16 py-12 md:py-20 max-w-[1200px] mx-auto w-full">
+      <div className="relative z-10 flex-1 px-6 md:px-8 lg:px-16 pt-32 pb-12 md:pt-36 md:pb-20 max-w-[1200px] mx-auto w-full">
         <div className="pricing-page-intro">
           <h2 className="pricing-page-headline">One channel or all of them.</h2>
           <p className="pricing-page-subhead">No hidden fees. No long-term contracts. Cancel any time.</p>
@@ -154,6 +158,30 @@ export default function PricingPage() {
           ))}
         </section>
       </div>
+
+      <footer className="landing-footer relative z-10 px-6 md:px-8 lg:px-16 mt-auto">
+        <div className="landing-footer-marquee" aria-hidden="true">
+          <div className="landing-footer-marquee-track">
+            <span>Helixar</span>
+            <span>Distribution that compounds</span>
+            <span>Founder voice</span>
+            <span>Every channel in sync</span>
+            <span>Helixar</span>
+            <span>Distribution that compounds</span>
+            <span>Founder voice</span>
+            <span>Every channel in sync</span>
+          </div>
+        </div>
+        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="text-center md:text-left">
+            © 2026 Helixar. All rights reserved.
+          </div>
+          <div className="flex gap-6">
+            <Link href="/" className="text-gray-500 hover:text-black transition-colors">Home</Link>
+            <Link href="/pricing" className="text-gray-500 hover:text-black transition-colors">Pricing</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

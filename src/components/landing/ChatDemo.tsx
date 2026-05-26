@@ -2,10 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { Paperclip, ArrowUp } from 'lucide-react';
 import Link from 'next/link';
 
-const ChatDemo: React.FC = () => {
+type ChatDemoProps = {
+    imageVariant?: 'snake' | 'pegasus';
+};
+
+const ChatDemo: React.FC<ChatDemoProps> = ({ imageVariant }) => {
     const [displayedText, setDisplayedText] = useState("");
     const [promptIndex, setPromptIndex] = useState(0);
     const [isTyping, setIsTyping] = useState(true);
+    const panelImage =
+        imageVariant === 'pegasus'
+            ? "linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.28)), url('/images/helixar-hero-pegasus.png')"
+            : imageVariant === 'snake'
+                ? "linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.28)), url('/images/helixar-hero-snake.png')"
+                : undefined;
 
     const prompts = [
         "Write my LinkedIn post about what we shipped this week",
@@ -49,8 +59,11 @@ const ChatDemo: React.FC = () => {
 
     return (
         <Link href="/auth/sign-up" className="block w-full">
-            <div className="hero-visual-panel relative w-full group cursor-pointer">
-                <span className="image-placeholder-label">[ image placeholder — updating soon ]</span>
+            <div
+                className={`hero-visual-panel ${imageVariant ? `hero-visual-panel-image hero-visual-panel-image-${imageVariant}` : ''} relative w-full group cursor-pointer`}
+                style={panelImage ? { backgroundImage: panelImage, backgroundPosition: 'center', backgroundSize: 'cover', backgroundRepeat: 'no-repeat' } : undefined}
+            >
+                {!imageVariant && <span className="image-placeholder-label">[ image placeholder — updating soon ]</span>}
 
                 {/* Floating Input Container at Center */}
                 <div className="absolute inset-0 flex items-center justify-center p-4">
