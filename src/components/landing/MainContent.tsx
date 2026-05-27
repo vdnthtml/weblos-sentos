@@ -1,269 +1,421 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, type ReactNode } from 'react';
 import ChatDemo from './ChatDemo';
-import { Globe, FileText, Mail, Slack, Zap, ArrowRight, LayoutTemplate } from 'lucide-react';
-import { SiYoutube, SiTiktok, SiInstagram, SiNotion, SiGoogledrive, SiDropbox, SiApple, SiAdobepremierepro, SiBytedance, SiAdobe, SiVimeo } from 'react-icons/si';
+import {
+    ArrowRight,
+    CheckCircle2,
+    FileText,
+    Github,
+    Globe,
+    Mail,
+    MessageSquare,
+    Send,
+    Slack,
+    type LucideIcon
+} from 'lucide-react';
 import Link from 'next/link';
-import { BentoCard, BentoGrid } from '@/components/ui/bento-grid';
+import DistributionWorkflowDemo from './DistributionWorkflowDemo';
+import DistributionSystemBento from './DistributionSystemBento';
+import { motion, useReducedMotion } from 'framer-motion';
+import { cn } from '@/lib/utils';
 
 interface MainContentProps {
     onSectionChange: (sectionId: string) => void;
     onOpenPricing: () => void;
 }
 
-type FeedItemState = 'hidden' | 'loading' | 'complete';
-
-const feedRevealDelays = [0, 1800, 3600, 5200];
-
-const feedItems = [
+const activityRows = [
     {
-        text: "Published LinkedIn post from yesterday's product update",
-        subtext: "Drafted from your Slack standup — posted at 9am"
+        title: "Captured today's build update",
+        subtitle: "Slack standup, launch context, customer quote",
+        status: "Done",
+        state: "done"
     },
     {
-        text: "Generated 3 X threads from this week's build log",
-        subtext: "Scheduled across the next 4 days"
+        title: "Drafting channel-ready assets",
+        subtitle: "LinkedIn post, X thread, Reddit prompt, SEO note",
+        status: "Building",
+        state: "active"
     },
     {
-        text: "Blog post drafted — SEO optimised, ready to review",
-        subtext: "Built from your last LinkedIn post + comment signals"
-    },
-    {
-        text: "Monitoring what your audience is engaging with",
-        subtext: "Feeding next week's content queue automatically"
+        title: "Queued for founder review",
+        subtitle: "Approve, edit, or skip before anything ships",
+        status: "Next",
+        state: "next"
     }
 ];
 
-type FeatureBentoVariant = 'channels' | 'team' | 'voice' | 'repurpose' | 'compound' | 'review';
-
-const FeatureBentoBackground = ({ variant }: { variant: FeatureBentoVariant }) => {
-    if (variant === 'channels') {
-        return (
-            <div className="absolute inset-0 bg-gradient-to-br from-[#fafafa] via-white to-[#f2f2f0]">
-                <div className="absolute right-5 top-5 flex w-56 flex-wrap gap-2 opacity-80">
-                    {['LinkedIn', 'X', 'Reddit', 'SEO', 'GEO'].map((channel) => (
-                        <span key={channel} className="rounded-full border border-gray-200 bg-white/80 px-3 py-1 text-xs text-gray-600 shadow-sm">
-                            {channel}
-                        </span>
-                    ))}
-                </div>
-                <div className="absolute left-6 top-8 h-24 w-24 rounded-full bg-black/[0.04]" />
-            </div>
-        );
-    }
-
-    if (variant === 'team') {
-        return (
-            <div className="absolute inset-0 bg-gradient-to-br from-white via-[#fbfbfa] to-[#f3f3f1]">
-                <div className="absolute left-5 right-5 top-5 space-y-2 opacity-85">
-                    {['Slack standup', 'Telegram note', 'Build log'].map((item) => (
-                        <div key={item} className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white/75 px-3 py-2 text-xs text-gray-600 shadow-sm">
-                            <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
-                            {item}
-                        </div>
-                    ))}
-                </div>
-            </div>
-        );
-    }
-
-    if (variant === 'voice') {
-        return (
-            <div className="absolute inset-0 bg-gradient-to-br from-[#fbfbfa] via-white to-[#f4f4f2]">
-                <div className="absolute right-5 top-5 w-64 rounded-xl border border-gray-200 bg-white/80 p-4 text-sm leading-relaxed text-gray-500 shadow-sm">
-                    “Sounds like us. Ship it.”
-                </div>
-                <div className="absolute left-6 top-10 h-px w-28 bg-gray-200" />
-                <div className="absolute left-6 top-16 h-px w-20 bg-gray-200" />
-            </div>
-        );
-    }
-
-    if (variant === 'repurpose') {
-        return (
-            <div className="absolute inset-0 bg-gradient-to-br from-white via-[#fbfbfa] to-[#f3f3f1]">
-                <div className="absolute left-5 right-5 top-6 flex flex-wrap items-center gap-2 opacity-85">
-                    {['Post', 'Thread', 'Blog', 'Search'].map((step, index) => (
-                        <React.Fragment key={step}>
-                            <div className="rounded-lg border border-gray-200 bg-white/80 px-3 py-2 text-xs text-gray-600 shadow-sm">
-                                {step}
-                            </div>
-                            {index < 3 ? <span className="text-xs text-gray-300">→</span> : null}
-                        </React.Fragment>
-                    ))}
-                </div>
-            </div>
-        );
-    }
-
-    if (variant === 'compound') {
-        return (
-            <div className="absolute inset-0 bg-gradient-to-br from-[#fafafa] via-white to-[#f2f2f0]">
-                <div className="absolute left-6 right-6 top-7 flex h-28 items-end gap-3 opacity-80">
-                    {[34, 52, 44, 72, 86].map((height, index) => (
-                        <div key={height} className="flex flex-1 items-end rounded-t-lg bg-black/[0.05]">
-                            <div
-                                className="w-full rounded-t-lg bg-black/[0.12]"
-                                style={{ height: `${height}%` }}
-                                aria-hidden="true"
-                            />
-                        </div>
-                    ))}
-                </div>
-            </div>
-        );
-    }
+const SmokedActivityConsole = () => {
+    const reduceMotion = useReducedMotion();
 
     return (
-        <div className="absolute inset-0 bg-gradient-to-br from-white via-[#fbfbfa] to-[#f3f3f1]">
-            <div className="absolute right-5 top-5 w-56 space-y-2 opacity-85">
-                {['Draft', 'Approve', 'Scheduled'].map((item) => (
-                    <div key={item} className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white/75 px-3 py-2 text-xs text-gray-600 shadow-sm">
-                        <span className="h-3 w-3 rounded-full border border-[#16A34A] bg-[#16A34A]/10" />
-                        {item}
+        <div
+            className="absolute left-1/2 top-1/2 w-[min(720px,calc(100%-32px))] -translate-x-1/2 -translate-y-1/2 md:w-[min(720px,calc(100%-64px))] xl:top-[54%]"
+        >
+            <motion.div
+                className="relative overflow-hidden rounded-[28px] border border-white/18 bg-neutral-950/48 p-3 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_28px_80px_rgba(0,0,0,0.45)] backdrop-blur-2xl backdrop-saturate-150 sm:bg-neutral-950/35 sm:p-4"
+                initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.99 }}
+                whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={reduceMotion ? { duration: 0 } : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            >
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.18),rgba(255,255,255,0.04)_38%,rgba(255,255,255,0.01)_70%)]"
+                />
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-x-6 top-0 h-px bg-white/30"
+                />
+
+                <div className="relative flex items-start justify-between gap-5">
+                    <div>
+                        <p className="text-sm font-medium leading-none text-white/90 sm:text-[15px]">
+                            Helixar is building
+                        </p>
+                        <p className="mt-1.5 text-xs leading-none text-white/45">
+                            Connected to Slack + Telegram
+                        </p>
+                    </div>
+
+                    <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-medium text-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                        <span className="relative flex size-2">
+                            {!reduceMotion ? (
+                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-30" />
+                            ) : null}
+                            <span className="relative inline-flex size-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.45)]" />
+                        </span>
+                        Live now
+                    </div>
+                </div>
+
+                <div className="relative mt-4 space-y-2">
+                    {activityRows.map((item, index) => (
+                        <motion.div
+                            key={item.title}
+                            className={`relative overflow-hidden rounded-2xl px-3.5 py-2.5 sm:px-4 ${item.state === 'active'
+                                ? 'border border-white/22 bg-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_30px_rgba(0,0,0,0.18)] sm:bg-white/[0.11]'
+                                : 'border border-white/12 bg-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:bg-white/[0.065]'} ${index === 2 ? 'hidden sm:block' : ''}`}
+                            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: index * 0.12 }}
+                        >
+                            {item.state === 'active' && !reduceMotion ? (
+                                <motion.div
+                                    aria-hidden
+                                    className="absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+                                    animate={{ x: ["0%", "420%"] }}
+                                    transition={{ duration: 2.8, repeat: Infinity, ease: "linear" }}
+                                />
+                            ) : null}
+                            <div className="relative flex items-start justify-between gap-4">
+                                <div className="min-w-0">
+                                    <p className="text-[13px] font-medium leading-snug text-white/90 sm:text-sm">
+                                        {item.title}
+                                    </p>
+                                    <p className="mt-1 text-[11px] leading-snug text-white/55 sm:text-xs sm:text-white/45">
+                                        {item.subtitle}
+                                    </p>
+                                    {item.state === 'active' ? (
+                                        <div className="mt-2 flex items-center gap-2 text-[11px] leading-none text-white/48">
+                                            <span>Building · adapting founder voice</span>
+                                            <span className="flex items-center gap-0.5" aria-hidden>
+                                                {[0, 1, 2].map((dot) => (
+                                                    <motion.span
+                                                        key={dot}
+                                                        className="size-1 rounded-full bg-white/45"
+                                                        animate={reduceMotion ? { opacity: 0.55 } : { opacity: [0.25, 0.8, 0.25] }}
+                                                        transition={reduceMotion ? { duration: 0 } : { duration: 1.2, repeat: Infinity, delay: dot * 0.16 }}
+                                                    />
+                                                ))}
+                                            </span>
+                                        </div>
+                                    ) : null}
+                                </div>
+                                <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium leading-none ${item.state === 'active'
+                                    ? 'border-white/15 bg-white/[0.12] text-white/80'
+                                    : 'border-white/10 bg-white/[0.08] text-white/48'}`}>
+                                    {item.status}
+                                </span>
+                            </div>
+                            {item.state === 'active' ? (
+                                <div className="relative mt-2.5 h-px overflow-hidden rounded-full bg-white/10">
+                                    <motion.div
+                                        className="h-full rounded-full bg-white/55"
+                                        initial={reduceMotion ? { width: "68%" } : { width: "28%" }}
+                                        animate={{ width: "68%" }}
+                                        transition={reduceMotion ? { duration: 0 } : { duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+                                    />
+                                </div>
+                            ) : null}
+                        </motion.div>
+                    ))}
+                </div>
+
+                <div className="relative mt-4 rounded-2xl border border-white/12 bg-white/[0.095] px-3.5 py-2.5 text-xs leading-snug text-white/68 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:bg-white/[0.07] sm:px-4">
+                    <div className="flex items-center justify-between gap-4">
+                        <span className="font-medium text-white/78">Building distribution plan</span>
+                        <span className="text-white/42">68%</span>
+                    </div>
+                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+                        <motion.div
+                            className="h-full rounded-full bg-white/55"
+                            initial={reduceMotion ? { width: "68%" } : { width: "28%" }}
+                            animate={{ width: "68%" }}
+                            transition={reduceMotion ? { duration: 0 } : { duration: 1.4, ease: [0.22, 1, 0.36, 1], delay: 0.28 }}
+                        />
+                    </div>
+                    <p className="mt-2 text-white/48">
+                        No daily prompting. No manual channel work.
+                    </p>
+                </div>
+            </motion.div>
+        </div>
+    );
+};
+
+const integrationTools: Array<{ name: string; Icon?: LucideIcon; mark?: string }> = [
+    { name: 'Slack', Icon: Slack },
+    { name: 'Telegram', Icon: Send },
+    { name: 'Notion', mark: 'N' },
+    { name: 'Google Drive', Icon: FileText },
+    { name: 'Linear', mark: 'L' },
+    { name: 'GitHub', Icon: Github },
+    { name: 'X', mark: 'X' },
+    { name: 'LinkedIn', mark: 'in' },
+    { name: 'Reddit', Icon: MessageSquare },
+    { name: 'Site', Icon: Globe },
+];
+
+const dailyReviewRows = [
+    { title: 'LinkedIn build story', status: 'Ready', ready: true },
+    { title: 'X thread', status: 'Needs edit', ready: false },
+    { title: 'Reddit prompt', status: 'Ready', ready: true },
+];
+
+const testimonialCards = [
+    {
+        quote: 'Helixar turned our launch notes into a week of distribution before I opened a blank doc.',
+        attribution: 'Founder, B2B SaaS',
+    },
+    {
+        quote: "I can't even tell if I wrote it or Helixar did.",
+        attribution: 'Joseph, Founder, Cognition',
+    },
+    {
+        quote: 'We stopped treating distribution like a second job.',
+        attribution: 'Early access founder',
+    },
+];
+
+const pageShell = 'mx-auto w-full max-w-[1240px] px-6 md:px-8 lg:px-10';
+const wideShell = 'mx-auto w-full max-w-[1320px] px-6 md:px-8 lg:px-10';
+const narrowShell = 'mx-auto w-full max-w-[820px] px-6 md:px-8';
+
+function PageShell({ children, className }: { children: ReactNode; className?: string }) {
+    return <div className={cn(pageShell, className)}>{children}</div>;
+}
+
+function WideShell({ children, className }: { children: ReactNode; className?: string }) {
+    return <div className={cn(wideShell, className)}>{children}</div>;
+}
+
+function NarrowShell({ children, className }: { children: ReactNode; className?: string }) {
+    return <div className={cn(narrowShell, className)}>{children}</div>;
+}
+
+function SectionHeader({
+    title,
+    body,
+    className,
+}: {
+    title: string;
+    body?: string;
+    className?: string;
+}) {
+    return (
+        <div className={cn('mx-auto max-w-3xl text-center', className)}>
+            <h3 className="section-heading">{title}</h3>
+            {body ? (
+                <p className="section-subcopy mx-auto mt-5 max-w-2xl">
+                    {body}
+                </p>
+            ) : null}
+        </div>
+    );
+}
+
+function FrostedCard({
+    children,
+    className,
+}: {
+    children: ReactNode;
+    className?: string;
+}) {
+    return (
+        <div
+            className={cn(
+                'relative overflow-hidden rounded-[32px] border border-black/[0.08] bg-white/72 backdrop-blur-xl',
+                'shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_80px_rgba(0,0,0,0.075)]',
+                className
+            )}
+        >
+            <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.62),rgba(255,255,255,0.16)_46%,rgba(245,245,243,0.34))]"
+            />
+            <div className="relative z-10">{children}</div>
+        </div>
+    );
+}
+
+function IntegrationTile({ name, Icon, mark }: { name: string; Icon?: LucideIcon; mark?: string }) {
+    return (
+        <div className="relative z-10 flex min-h-[112px] flex-col items-center justify-center rounded-[24px] border border-black/[0.075] bg-white/82 px-3 py-5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_16px_44px_rgba(17,17,16,0.06)]">
+            <div className="flex size-11 items-center justify-center rounded-2xl border border-[#deded9] bg-[#fbfbfa] text-[#111110]">
+                {Icon ? (
+                    <Icon size={19} strokeWidth={1.9} />
+                ) : (
+                    <span className="font-[var(--font-display)] text-sm font-medium tracking-[-0.02em]">
+                        {mark}
+                    </span>
+                )}
+            </div>
+            <span className="mt-3 text-xs font-medium text-[#6f6e69]">{name}</span>
+        </div>
+    );
+}
+
+function WorkflowDock() {
+    const firstRow = integrationTools.slice(0, 5);
+    const secondRow = integrationTools.slice(5);
+
+    return (
+        <FrostedCard className="w-full p-5 md:p-8 lg:p-12">
+            <div
+                aria-hidden
+                className="absolute inset-x-[12%] top-1/2 h-px bg-gradient-to-r from-transparent via-[#111110]/16 to-transparent"
+            />
+            <div
+                aria-hidden
+                className="absolute inset-y-[18%] left-1/2 w-px bg-gradient-to-b from-transparent via-[#111110]/12 to-transparent"
+            />
+            <div
+                aria-hidden
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[260px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/[0.035] blur-3xl"
+            />
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 md:gap-4">
+                {firstRow.map((tool) => (
+                    <IntegrationTile key={tool.name} {...tool} />
+                ))}
+            </div>
+
+            <div className="relative my-8 flex justify-center md:my-10">
+                <div className="relative z-20 flex min-w-[250px] items-center justify-center gap-4 rounded-[28px] border border-[#242421] bg-[#111110] px-6 py-5 text-white shadow-[0_28px_90px_rgba(17,17,16,0.24)]">
+                    <span className="flex size-11 items-center justify-center rounded-2xl bg-white/10 font-[var(--font-display)] text-base font-medium">
+                        H
+                    </span>
+                    <div>
+                        <div className="text-base font-medium leading-none text-white/92">Helixar</div>
+                        <div className="mt-2 text-xs leading-none text-white/52">Connected operating layer</div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 md:gap-4">
+                {secondRow.map((tool) => (
+                    <IntegrationTile key={tool.name} {...tool} />
+                ))}
+            </div>
+        </FrostedCard>
+    );
+}
+
+function ReviewQueueCard({ className }: { className?: string }) {
+    return (
+        <FrostedCard className={cn('p-5 md:p-7 lg:p-8', className)}>
+            <div className="flex items-start justify-between gap-6">
+                <div>
+                    <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#77756f]">
+                        Today&apos;s review
+                    </div>
+                    <h4 className="mt-3 font-[var(--font-display)] text-[2rem] font-medium leading-[1.05] tracking-[-0.035em] text-[#111110] md:text-[2.45rem]">
+                        Ready when you are.
+                    </h4>
+                </div>
+                <span className="rounded-full border border-[#deded9] bg-white/82 px-3 py-1.5 text-xs font-medium text-[#56544f]">
+                    20 min pass
+                </span>
+            </div>
+
+            <div className="mt-8 space-y-3">
+                {dailyReviewRows.map((item) => (
+                    <div
+                        key={item.title}
+                        className="flex items-center justify-between gap-4 rounded-2xl border border-black/[0.06] bg-white/86 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.82),0_10px_28px_rgba(17,17,16,0.04)]"
+                    >
+                        <div className="flex min-w-0 items-center gap-3">
+                            <CheckCircle2
+                                size={16}
+                                className={item.ready ? 'text-[#111110]' : 'text-[#b0aeaa]'}
+                                strokeWidth={2}
+                            />
+                            <span className="truncate text-base font-medium text-[#111110]">
+                                {item.title}
+                            </span>
+                        </div>
+                        <span className={cn(
+                            'shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium',
+                            item.ready
+                                ? 'border-[#d9d9d5] bg-[#111110] text-white'
+                                : 'border-[#e6e6e2] bg-white/74 text-[#6f6e69]'
+                        )}>
+                            {item.status}
+                        </span>
                     </div>
                 ))}
             </div>
-        </div>
-    );
-};
 
-const featureCards = [
-    {
-        name: 'Post across every channel without touching them',
-        description: 'LinkedIn. X. Reddit. SEO. GEO. Helixar runs all of it — from one brain that knows your voice.',
-        href: '#integrations',
-        cta: 'See channels',
-        Icon: Zap,
-        background: <FeatureBentoBackground variant="channels" />
-    },
-    {
-        name: 'It learns how your team thinks',
-        description: 'Connect Slack or Telegram. Helixar watches what you’re building and writes from that — no prompting needed.',
-        href: '#command-center',
-        cta: 'See workflow',
-        Icon: Globe,
-        background: <FeatureBentoBackground variant="team" />
-    },
-    {
-        name: 'Your voice. Not AI voice.',
-        description: 'It reads everything you’ve published. Understands how you write. Every draft sounds like it came from you.',
-        href: '#results',
-        cta: 'See proof',
-        Icon: FileText,
-        background: <FeatureBentoBackground variant="voice" />
-    },
-    {
-        name: 'One post. Five channels.',
-        description: 'A LinkedIn post becomes an X thread. An X thread becomes a blog. A blog builds your AI search footprint. Nothing gets wasted.',
-        href: '#product',
-        cta: 'View loop',
-        Icon: Zap,
-        background: <FeatureBentoBackground variant="repurpose" />
-    },
-    {
-        name: 'Distribution that compounds',
-        description: 'Comment signals shape the next post. Engagement data sharpens what comes next. The longer it runs, the better it gets.',
-        href: '#results',
-        cta: 'See momentum',
-        Icon: LayoutTemplate,
-        background: <FeatureBentoBackground variant="compound" />
-    },
-    {
-        name: "20 minutes a day. That's it.",
-        description: 'Review drafts, approve or skip. You stay in control without being in the weeds.',
-        href: '/pricing',
-        cta: 'Get early access',
-        Icon: ArrowRight,
-        background: <FeatureBentoBackground variant="review" />
-    }
-];
-
-const conversations = [
-    {
-        user: "We just shipped our waitlist feature. What should I post?",
-        response: "Three angles — the build story for LinkedIn, the milestone number for X, and a question for Reddit r/startups. Want me to draft all three now?"
-    },
-    {
-        user: "I haven't posted in 2 weeks. My pipeline is drying up.",
-        response: "I've got it. Pulling from your last Slack standups — drafting 6 posts across LinkedIn and X. Ready to review in 3 minutes."
-    },
-    {
-        user: "My competitor just raised $10M and is everywhere.",
-        response: "Good. More noise for us to cut through. Here's a positioning post that doesn't mention them once — but makes them irrelevant."
-    },
-    {
-        user: "Investors want distribution traction before our call Friday.",
-        response: "On it. Scheduling a high-signal LinkedIn post for Thursday 8am, an X thread Wednesday night, and pulling your top content into a proof doc."
-    }
-];
-
-const CommandCenterChatDemo = () => {
-    const [conversationIndex, setConversationIndex] = useState(0);
-    const [isVisible, setIsVisible] = useState(false);
-    const [showResponse, setShowResponse] = useState(false);
-    const [visibleWordCount, setVisibleWordCount] = useState(0);
-
-    useEffect(() => {
-        const timers: ReturnType<typeof setTimeout>[] = [];
-        const currentConversation = conversations[conversationIndex];
-        const words = currentConversation.response.split(' ');
-        const responseStartDelay = 600;
-        const wordRevealMs = 40;
-        const streamDuration = words.length * wordRevealMs;
-        const fadeOutDelay = responseStartDelay + streamDuration + 2000;
-
-        const queue = (callback: () => void, delay: number) => {
-            timers.push(setTimeout(callback, delay));
-        };
-
-        setIsVisible(false);
-        setShowResponse(false);
-        setVisibleWordCount(0);
-
-        queue(() => setIsVisible(true), 0);
-        queue(() => setShowResponse(true), responseStartDelay);
-
-        words.forEach((_, index) => {
-            queue(() => setVisibleWordCount(index + 1), responseStartDelay + ((index + 1) * wordRevealMs));
-        });
-
-        queue(() => setIsVisible(false), fadeOutDelay);
-        queue(() => {
-            setConversationIndex((current) => (current + 1) % conversations.length);
-        }, fadeOutDelay + 400);
-
-        return () => {
-            timers.forEach(clearTimeout);
-        };
-    }, [conversationIndex]);
-
-    const conversation = conversations[conversationIndex];
-    const visibleResponse = conversation.response.split(' ').slice(0, visibleWordCount).join(' ');
-
-    return (
-        <div className={`mockup-chat-content ${isVisible ? 'mockup-chat-content-visible' : ''}`}>
-            <div className="animated-user-bubble">
-                {conversation.user}
+            <div className="mt-7 flex flex-wrap gap-3">
+                <Link
+                    href="/auth/sign-up"
+                    className="inline-flex items-center justify-center rounded-full bg-[#111110] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#2a2a27]"
+                >
+                    Approve all
+                </Link>
+                <Link
+                    href="/auth/sign-in"
+                    className="inline-flex items-center justify-center rounded-full border border-[#d8d8d2] bg-white/80 px-5 py-3 text-sm font-medium text-[#111110] transition-colors hover:border-[#111110]"
+                >
+                    Edit
+                </Link>
             </div>
+        </FrostedCard>
+    );
+}
 
-            {showResponse && (
-                <div className="helixar-response">
-                    <div className="helixar-avatar">H</div>
-                    <div className="animated-response-text">
-                        {visibleResponse}
-                        <span className="chat-typing-cursor" />
+function SocialProofCards() {
+    return (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {testimonialCards.map((card) => (
+                <div
+                    key={card.quote}
+                    className="rounded-[26px] border border-black/[0.08] bg-white p-6 shadow-[0_18px_60px_rgba(0,0,0,0.06)] md:p-7"
+                >
+                    <blockquote className="font-[var(--font-display)] text-[1.35rem] font-medium leading-[1.28] tracking-[-0.028em] text-[#111110]">
+                        &quot;{card.quote}&quot;
+                    </blockquote>
+                    <div className="mt-8 text-sm font-medium text-[#5f5d57]">
+                        {card.attribution}
                     </div>
                 </div>
-            )}
+            ))}
         </div>
     );
-};
+}
 
 const MainContent: React.FC<MainContentProps> = ({ onSectionChange, onOpenPricing }) => {
     const containerRef = useRef<HTMLElement>(null);
-    const [feedItemStates, setFeedItemStates] = useState<FeedItemState[]>(
-        () => feedItems.map(() => 'hidden')
-    );
 
     // Section refs
     const sectionRefs = useRef<{ [key: string]: HTMLElement | null }>({});
@@ -290,40 +442,6 @@ const MainContent: React.FC<MainContentProps> = ({ onSectionChange, onOpenPricin
         return () => observer.disconnect();
     }, [onSectionChange]);
 
-    useEffect(() => {
-        const timers: ReturnType<typeof setTimeout>[] = [];
-
-        const queue = (callback: () => void, delay: number) => {
-            timers.push(setTimeout(callback, delay));
-        };
-
-        const runSequence = () => {
-            setFeedItemStates(feedItems.map(() => 'hidden'));
-
-            feedRevealDelays.forEach((delay, index) => {
-                queue(() => {
-                    setFeedItemStates((current) =>
-                        current.map((state, itemIndex) => itemIndex === index ? 'loading' : state)
-                    );
-                }, delay);
-
-                queue(() => {
-                    setFeedItemStates((current) =>
-                        current.map((state, itemIndex) => itemIndex === index ? 'complete' : state)
-                    );
-                }, delay + 1200);
-            });
-
-            queue(runSequence, 8600);
-        };
-
-        runSequence();
-
-        return () => {
-            timers.forEach(clearTimeout);
-        };
-    }, []);
-
     const setRef = (el: HTMLElement | null, id: string) => {
         sectionRefs.current[id] = el;
     };
@@ -331,23 +449,25 @@ const MainContent: React.FC<MainContentProps> = ({ onSectionChange, onOpenPricin
     return (
         <main
             ref={containerRef}
-            className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar relative bg-white scroll-smooth"
+            className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar relative bg-[#fbfbfa] scroll-smooth"
         >
-            {/* Header with border removed */}
-            <header className="flex justify-between items-center sticky top-4 mx-4 md:mx-8 lg:mx-[72px] mt-4 py-3 px-5 md:px-6 lg:px-8 rounded-full bg-white/78 backdrop-blur-2xl border border-white/70 shadow-[0_12px_40px_rgba(17,17,16,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] z-50 transition-all">
-                <h1 className="helixar-logo-text">Helixar</h1>
+            <header className="sticky top-4 z-50 mt-4 pl-[76px] pr-4 md:px-8 lg:px-10">
+                <div className="mx-auto flex h-12 w-full max-w-[1240px] items-center justify-between rounded-full border border-black/10 bg-white/82 px-4 shadow-[0_12px_36px_rgba(17,17,16,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl md:px-5">
+                    <h1 className="helixar-logo-text">Helixar</h1>
 
-                <div className="flex items-center gap-4 md:gap-4">
-                    <Link
-                        href="/pricing"
-                        className="hidden md:block text-[15px] font-normal text-gray-900 hover:text-black transition-colors mr-2"
-                    >
-                        Pricing
-                    </Link>
-                    <Link href="/auth/sign-in" className="hidden md:block text-[15px] font-normal text-gray-900 border border-gray-200 px-5 py-2 rounded-full hover:border-gray-900 transition-all">How it works</Link>
-                    <Link href="/auth/sign-up" className="text-[15px] font-medium bg-black text-white px-6 py-2.5 rounded-full hover:bg-gray-800 transition-colors shadow-sm hover:shadow-md whitespace-nowrap">
-                        Get early access
-                    </Link>
+                    <div className="flex items-center gap-2 md:gap-3">
+                        <button
+                            type="button"
+                            onClick={onOpenPricing}
+                            className="hidden text-sm font-medium text-neutral-700 transition-colors hover:text-neutral-950 md:block"
+                        >
+                            Pricing
+                        </button>
+                        <Link href="#use-cases" className="hidden rounded-full border border-black/[0.08] bg-white/70 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:border-black/25 hover:text-neutral-950 md:block">How it works</Link>
+                        <Link href="/auth/sign-up" className="rounded-full bg-neutral-950 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-neutral-800 whitespace-nowrap">
+                            Join the waitlist
+                        </Link>
+                    </div>
                 </div>
             </header>
 
@@ -357,283 +477,257 @@ const MainContent: React.FC<MainContentProps> = ({ onSectionChange, onOpenPricin
                 <section
                     id="cofounder" // Changed to match Sidebar ID
                     ref={(el) => setRef(el, 'cofounder')}
-                    className="flex flex-col pt-8 md:pt-12 pb-0 w-full justify-start relative"
+                    className="relative flex w-full flex-col justify-start border-b border-black/[0.08] pb-0 pt-12 md:pt-16 lg:pt-20"
                 >
-                    <div className="flex flex-col gap-6 max-w-[850px] z-10 px-12 md:px-16 lg:px-[100px]">
+                    <PageShell className="z-10">
                         <h2 className="hero-heading">
                             You didn&apos;t start a company to become a content creator.
                         </h2>
 
-                        <div className="flex flex-col gap-5 mt-0">
+                        <div className="mt-8 flex flex-col gap-6">
                             <p className="hero-subcopy">
-                                Helixar runs your entire distribution — so you&apos;re back to building, selling, and talking to users.
+                                But distribution still decides who wins. Helixar turns what your team is already building into posts, threads, and search-ready assets.
                             </p>
 
-                            <a href="#" className="secondary-cta flex items-center gap-1.5 group w-max">
-                                See how it works
-                                <span className="group-hover:translate-x-1 transition-transform">›</span>
-                            </a>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <Link href="/auth/sign-up" className="inline-flex items-center justify-center rounded-full bg-[#111110] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#2a2a27]">
+                                    Join the waitlist
+                                </Link>
+                                <Link href="#use-cases" className="secondary-cta flex items-center gap-1.5 group w-max">
+                                    See how it works
+                                    <span className="group-hover:translate-x-1 transition-transform">›</span>
+                                </Link>
+                            </div>
                         </div>
-                    </div>
+                    </PageShell>
 
-                    {/* Black horizontal line above image */}
-                    <div className="w-full border-t border-gray-200 mt-16 md:mt-20 mb-1 px-1"></div>
-
-                    {/* Chat demo with balanced padding */}
-                    <div className="p-6">
+                    <div className="mt-14 border-t border-black/[0.08] bg-white py-5 md:mt-16 md:py-7">
+                        <WideShell>
                         <ChatDemo imageVariant="pegasus" />
+                        </WideShell>
                     </div>
-
-                    {/* Black horizontal line below image */}
-                    <div className="w-full border-b border-gray-200 mt-1 px-1"></div>
                 </section>
 
                 {/* --- USE CASES SECTION (ID: use-cases) --- */}
                 <section
                     id="use-cases"
                     ref={(el) => setRef(el, 'use-cases')}
-                    className="px-6 md:px-8 lg:px-16 py-16 md:py-24 border-t border-gray-100 max-w-[1600px] mx-auto w-full"
+                    className="scroll-mt-28 border-b border-black/[0.08] py-20 md:py-24 lg:py-28"
                 >
-                    <h3 className="feature-section-heading">
-                        Everything running. Nothing manual.
-                    </h3>
-
-                    <BentoGrid className="mx-auto max-w-[1200px] auto-rows-[21rem] gap-5">
-                        {featureCards.map((feature) => (
-                            <BentoCard key={feature.name} {...feature} />
-                        ))}
-                    </BentoGrid>
+                    <WideShell>
+                        <DistributionSystemBento />
+                    </WideShell>
                 </section>
 
                 {/* --- PRODUCT SECTION (ID: product) --- */}
                 <section
                     id="product"
                     ref={(el) => setRef(el, 'product')}
-                    className="px-6 md:px-8 lg:px-16 py-16 md:py-24 border-t border-gray-100 max-w-[1400px] mx-auto w-full"
+                    className="border-b border-black/[0.08] bg-white py-14 md:py-[4.5rem] lg:py-20"
                 >
-                    <div className="p-1">
+                    <WideShell className="max-w-[1180px]">
                         <ChatDemo imageVariant="snake" />
-                    </div>
+                    </WideShell>
                 </section>
 
                 {/* --- COMMAND CENTER SECTION (ID: command-center) --- */}
                 <section
                     id="command-center"
                     ref={(el) => setRef(el, 'command-center')}
-                    className="px-6 md:px-8 lg:px-16 py-16 md:py-24 border-t border-gray-100 max-w-[1400px] mx-auto w-full"
+                    className="border-b border-black/[0.08] bg-[#f7f7f5]/70 py-20 md:py-24 lg:py-28"
                 >
-                    <div className="flex flex-col xl:flex-row gap-12 md:gap-16 items-start">
-                        <div className="flex-1 xl:sticky xl:top-32 w-full">
+                    <PageShell>
+                    <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(320px,0.75fr)_minmax(0,1.25fr)] lg:gap-12 xl:gap-16">
+                        <div className="w-full">
                             <h3 className="section-heading command-heading mb-6">
                                 Distribution is the new moat. And it&apos;s eating your calendar.
                             </h3>
-                            <p className="section-subcopy mb-8">
+                            <p className="section-subcopy mb-8 max-w-[520px]">
                                 You write the posts. You do the threads. You manage the SEO. You stay on Reddit. While you should be closing deals, talking to users, and building.
                             </p>
 
                             <div className="live-demo-label">Live demo</div>
                         </div>
 
-                        <div className="flex-[1.5] w-full">
-                            <div className="mockup-panel">
-                                <div className="mockup-chrome">
-                                    <div className="w-3 h-3 rounded-full bg-red-400"></div>
-                                    <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
-                                    <div className="w-3 h-3 rounded-full bg-green-400"></div>
-                                </div>
-                                <CommandCenterChatDemo />
-                            </div>
+                        <div className="w-full">
+                            <DistributionWorkflowDemo />
                         </div>
                     </div>
+                    </PageShell>
                 </section>
 
                 {/* --- AGENTS SECTION (ID: agents) --- */}
                 <section
                     id="agents"
                     ref={(el) => setRef(el, 'agents')}
-                    className="px-6 md:px-8 lg:px-16 py-16 md:py-24 border-t border-gray-100 max-w-[1400px] mx-auto w-full flex flex-col items-center"
+                    className="border-b border-black/[0.08] py-20 md:py-24 lg:py-28"
                 >
-                    <h3 className="section-heading text-center mb-12 md:mb-16">
+                    <WideShell>
+                    <h3 className="section-heading mb-12 text-center md:mb-16">
                         Connect once. It runs from there.
                     </h3>
 
-                    <div className="grid grid-cols-1 xl:grid-cols-12 gap-12 md:gap-16 items-stretch w-full">
+                    <div className="grid w-full grid-cols-1 items-center gap-10 xl:grid-cols-12 xl:gap-12">
                         {/* Left Column: Visual (70% - 8 cols) */}
-                        <div className="relative rounded-2xl overflow-hidden aspect-[16/10] md:aspect-[2/1] xl:aspect-auto xl:h-[80vh] xl:col-span-8 group w-full min-h-[500px]">
-                            {/* Background Pixel Art */}
+                        <div className="agents-visual-card relative aspect-[16/10] min-h-[520px] w-full overflow-hidden rounded-[30px] border border-black/10 shadow-[0_30px_90px_rgba(0,0,0,0.16)] group md:aspect-[4/3] xl:col-span-7 xl:h-[720px] xl:min-h-0">
                             <img
-                                src="/images/landscape.jpeg"
-                                alt="Nature"
-                                className="absolute inset-0 w-full h-full object-cover pixelated-img transition-transform duration-1000 group-hover:scale-105"
+                                src="/images/helixar-agents-cathedral.jpg"
+                                alt="Dark cathedral workspace"
+                                className="agents-visual-image absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                            />
+                            <div className="agents-visual-scrim" />
+
+                            <div
+                                aria-hidden
+                                className="absolute inset-0 bg-[radial-gradient(circle_at_50%_52%,rgba(255,255,255,0.10),transparent_26%),radial-gradient(ellipse_at_center,transparent_48%,rgba(0,0,0,0.34)_100%),linear-gradient(to_bottom,rgba(0,0,0,0.08),rgba(0,0,0,0.36))]"
                             />
 
-                            {/* Floating Activity Feed */}
-                            <div className="absolute inset-0 flex items-center justify-center p-4 md:p-8">
-                                <div className="activity-panel w-full max-w-xl">
-                                    <div className="activity-header">
-                                        <span>Live Activity Feed</span>
-                                        <div className="flex gap-1.5">
-                                            <div className="w-2.5 h-2.5 rounded-full bg-red-400/80"></div>
-                                            <div className="w-2.5 h-2.5 rounded-full bg-yellow-400/80"></div>
-                                            <div className="w-2.5 h-2.5 rounded-full bg-green-400/80"></div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        {feedItems.map((item, idx) => {
-                                            const state = feedItemStates[idx] ?? 'hidden';
-                                            const isLoading = state === 'loading';
-                                            const isComplete = state === 'complete';
-                                            const isOngoing = idx === feedItems.length - 1 && isComplete;
+                            <div
+                                aria-hidden
+                                className="absolute left-1/2 top-1/2 h-[360px] w-[min(760px,calc(100%-48px))] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/30 blur-3xl xl:top-[54%]"
+                            />
 
-                                            return (
-                                                <div key={idx} className={`activity-row activity-row-${state}`}>
-                                                    <div className="flex-shrink-0">
-                                                        <span className={`activity-dot ${isLoading ? 'activity-dot-loading' : ''} ${isOngoing ? 'activity-dot-ongoing' : ''}`} />
-                                                    </div>
-                                                    <div>
-                                                        <div className={`activity-title ${isLoading ? 'activity-title-loading' : ''}`}>{item.text}</div>
-                                                        <div className={`activity-subtitle ${isLoading ? 'activity-subtitle-loading' : isComplete ? 'activity-subtitle-complete' : ''}`}>{item.subtext}</div>
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            </div>
+                            <SmokedActivityConsole />
                         </div>
 
                         {/* Right Column: Text (30% - 4 cols) */}
-                        <div className="flex flex-col justify-end items-start text-left xl:col-span-4 py-4">
+                        <div className="flex flex-col items-start justify-center text-left xl:col-span-5">
                             <p className="agents-body-copy">
                                 Plug Helixar into Slack or Telegram. It watches what your team is building, drafts across every channel, and gets sharper every week. By month two it sounds exactly like you.
                             </p>
                         </div>
                     </div>
+                    </WideShell>
                 </section>
 
                 {/* --- INTEGRATIONS SECTION (ID: integrations) --- */}
                 <section
                     id="integrations"
                     ref={(el) => setRef(el, 'integrations')}
-                    className="integrations-section px-6 md:px-8 lg:px-16 w-full flex flex-col items-center"
+                    className="border-b border-black/[0.08] bg-[#f7f7f5]/70 py-20 md:py-24 lg:py-28"
                 >
-                    <h3 className="section-heading text-center mb-4">
-                        Lives inside your existing workflow
-                    </h3>
-                    <p className="section-subcopy text-center mb-12 md:mb-16">
-                        Connects to where your team already works
-                    </p>
+                    <PageShell>
+                    <SectionHeader
+                        title="Lives inside your existing workflow."
+                        body="Connect the tools your team already uses. Helixar turns the signal into distribution."
+                    />
 
-                    <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 md:gap-6">
-                        {[
-                            { name: 'Slack', icon: SiYoutube, color: 'text-[#FF0000]', bg: 'bg-red-50' },
-                            { name: 'Telegram', icon: SiTiktok, color: 'text-[#000000]', bg: 'bg-gray-50' },
-                            { name: 'LinkedIn', icon: SiInstagram, color: 'text-[#E4405F]', bg: 'bg-pink-50' },
-                            { name: 'X (Twitter)', icon: SiNotion, color: 'text-[#000000]', bg: 'bg-gray-50' },
-                            { name: 'Reddit', icon: SiGoogledrive, color: 'text-[#4285F4]', bg: 'bg-blue-50' },
-                            { name: 'Notion', icon: SiNotion, color: 'text-[#000000]', bg: 'bg-gray-50' },
-                            { name: 'Google Drive', icon: SiDropbox, color: 'text-[#0061FF]', bg: 'bg-blue-50' },
-                            { name: 'WordPress', icon: SiApple, color: 'text-[#000000]', bg: 'bg-gray-50' },
-                            { name: 'Dropbox', icon: SiAdobepremierepro, color: 'text-[#9999FF]', bg: 'bg-indigo-50' },
-                            { name: 'Google Search Console', icon: SiBytedance, color: 'text-[#000000]', bg: 'bg-gray-50' },
-                            { name: ' ', icon: SiAdobe, color: 'text-[#FF0000]', bg: 'bg-red-50' },
-                            { name: '  ', icon: SiVimeo, color: 'text-[#1AB7EA]', bg: 'bg-sky-50' },
-                        ].map((tool) => (
-                            <div key={tool.name} className="integration-tile group">
-                                <tool.icon className={`w-8 h-8 ${tool.color} transition-transform group-hover:scale-110`} />
-                                <span className="integration-label">{tool.name}</span>
-                            </div>
-                        ))}
+                    <div className="mt-12 md:mt-14">
+                        <WorkflowDock />
                     </div>
+                    </PageShell>
                 </section>
 
                 {/* --- RESULTS SECTION (ID: results) --- */}
                 <section
                     id="results"
                     ref={(el) => setRef(el, 'results')}
-                    className="px-6 md:px-8 lg:px-16 py-24 md:py-32 border-t border-gray-100 max-w-[1400px] mx-auto w-full"
+                    className="border-b border-black/[0.08] py-20 md:py-24 lg:py-28"
                 >
-                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-16 md:gap-20">
-                        {/* Stats */}
-                        <div className="flex flex-col gap-10 md:gap-12">
-                            <div>
-                                <h4 className="stat-number">—</h4>
-                                <p className="stat-label">posts published for founders (placeholder — to be updated)</p>
+                    <PageShell>
+                    <div className="grid grid-cols-1 items-center gap-12 rounded-[36px] border border-black/[0.08] bg-white p-6 shadow-[0_24px_80px_rgba(0,0,0,0.06)] md:p-10 lg:grid-cols-12 lg:gap-16 lg:p-12">
+                        <div className="lg:col-span-6">
+                            <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#77756f]">
+                                Final pass
                             </div>
-                            <div>
-                                <h4 className="stat-number">20 min</h4>
-                                <p className="stat-label">average daily review time per founder</p>
+                            <h3 className="section-heading mt-3 max-w-[560px]">
+                                Your only job is the final pass.
+                            </h3>
+                            <p className="section-subcopy mt-5 max-w-[520px]">
+                                Helixar drafts the work. You approve what ships.
+                            </p>
+
+                            <div className="mt-12 md:mt-14">
+                                <div className="font-[var(--font-display)] text-[5rem] font-medium leading-none tracking-[-0.06em] text-[#111110] md:text-[7rem]">
+                                    20 min
+                                </div>
+                                <div className="mt-3 text-[1.15rem] font-medium tracking-[-0.02em] text-[#111110]">
+                                    daily review
+                                </div>
+                                <p className="mt-4 max-w-[420px] text-sm leading-6 text-[#6f6e69]">
+                                    Approve what&apos;s ready. Edit what matters. Skip the rest.
+                                </p>
                             </div>
                         </div>
 
-                        {/* Testimonial */}
-                        <div className="testimonial-card flex flex-col justify-center">
-                            <div className="flex items-center gap-4 mb-6 md:mb-8">
-                                <div className="joseph-avatar">J</div>
-                                <div>
-                                    <div className="testimonial-name">Joseph</div>
-                                    <div className="testimonial-title">Founder, Cognition</div>
-                                </div>
-                            </div>
-                            <blockquote className="testimonial-quote">
-                                &quot;I can&apos;t even tell if I wrote it or Helixar did.&quot;
-                            </blockquote>
+                        <div className="lg:col-span-6">
+                            <ReviewQueueCard />
                         </div>
                     </div>
+                    </PageShell>
                 </section>
 
                 {/* --- BLOG SECTION (ID: blog) --- */}
                 <section
                     id="blog"
                     ref={(el) => setRef(el, 'blog')}
-                    className="px-6 md:px-8 lg:px-16 py-16 md:py-24 border-t border-gray-100 max-w-[1400px] mx-auto w-full"
+                    className="border-b border-black/[0.08] py-20 md:py-24 lg:py-28"
                 >
-                    <h3 className="section-heading mb-10 md:mb-12">
-                        Already running for the founders who couldn&apos;t wait.
-                    </h3>
+                    <PageShell>
+                    <SectionHeader title="Already running for founders who couldn&apos;t wait." />
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {[
-                            { title: "From zero to consistent presence across LinkedIn and X in 3 weeks", author: "Joseph · Founder, Cognition", color: "bg-blue-500" },
-                            { title: "White-labelled Helixar for their entire team", author: "Ziaf · Founder (company name coming)", color: "bg-green-700" },
-                            { title: "Closed two inbound leads from content Helixar wrote", author: "Early access founder (placeholder — to be updated)", color: "bg-pink-300" }
-                        ].map((post, idx) => (
-                            <div key={idx} className="editorial-card group cursor-pointer">
-                                <div className="editorial-image-placeholder">
-                                </div>
-                                <h4 className="editorial-card-title leading-tight group-hover:underline decoration-1 underline-offset-4">
-                                    {post.title}
-                                </h4>
-                                <p className="editorial-card-byline">{post.author}</p>
-                            </div>
-                        ))}
+                    <div className="mt-10 md:mt-12">
+                        <SocialProofCards />
                     </div>
+                    </PageShell>
+                </section>
+
+                <section className="py-16 md:py-20 lg:py-24">
+                    <NarrowShell className="max-w-[1000px]">
+                    <FrostedCard className="px-6 py-14 text-center md:px-12 md:py-[4.5rem] lg:py-20">
+                        <h3 className="mx-auto max-w-3xl font-[var(--font-display)] text-[2.4rem] font-medium leading-[1.05] tracking-[-0.035em] text-[#111110] md:text-[4rem]">
+                            Stop managing distribution manually.
+                        </h3>
+                        <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-[#6f6e69]">
+                            Connect your workspace. Review the drafts. Let Helixar run the loop.
+                        </p>
+                        <div className="mt-8">
+                            <Link
+                                href="/auth/sign-up"
+                                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#111110] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#2a2a27]"
+                            >
+                                Join the waitlist
+                                <ArrowRight size={16} strokeWidth={2.2} />
+                            </Link>
+                        </div>
+                    </FrostedCard>
+                    </NarrowShell>
                 </section>
 
                 {/* Footer */}
-                <footer className="landing-footer px-6 md:px-8 lg:px-16 mt-12">
-                    <div className="landing-footer-marquee" aria-hidden="true">
-                        <div className="landing-footer-marquee-track">
-                            <span>Helixar</span>
-                            <span>Distribution that compounds</span>
-                            <span>Founder voice</span>
-                            <span>Every channel in sync</span>
-                            <span>Helixar</span>
-                            <span>Distribution that compounds</span>
-                            <span>Founder voice</span>
-                            <span>Every channel in sync</span>
+                <footer className="border-t border-black/[0.08] py-10">
+                    <PageShell>
+                    <div className="flex flex-col gap-6 text-sm text-[#8b8984] md:flex-row md:items-center md:justify-between">
+                        <div className="font-[var(--font-display)] text-base font-medium tracking-[-0.02em] text-[#111110]">
+                            Helixar
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                            <Link href="/pricing" className="transition-colors hover:text-[#111110]">
+                                Pricing
+                            </Link>
+                            <Link href="#use-cases" className="transition-colors hover:text-[#111110]">
+                                How it works
+                            </Link>
+                            <Link href="/auth/sign-up" className="transition-colors hover:text-[#111110]">
+                                Join the waitlist
+                            </Link>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <a href="#" className="transition-colors hover:text-[#111110]" aria-label="Website">
+                                <Globe size={18} />
+                            </a>
+                            <a href="#" className="transition-colors hover:text-[#111110]" aria-label="Slack">
+                                <Slack size={18} />
+                            </a>
+                            <a href="#" className="transition-colors hover:text-[#111110]" aria-label="Email">
+                                <Mail size={18} />
+                            </a>
                         </div>
                     </div>
-                    <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-                        <div className="text-center md:text-left">
-                            © 2026 Helixar. All rights reserved.
-                        </div>
-                        <div className="flex gap-6">
-                            <a href="#" className="text-gray-500 hover:text-black transition-colors"><Globe size={20} /></a>
-                            <a href="#" className="text-gray-500 hover:text-black transition-colors"><Slack size={20} /></a>
-                            <a href="#" className="text-gray-500 hover:text-black transition-colors"><Mail size={20} /></a>
-                        </div>
+                    <div className="mt-8 text-xs text-[#aaa8a3]">
+                        © 2026 Helixar. All rights reserved.
                     </div>
+                    </PageShell>
                 </footer>
             </div>
         </main>
