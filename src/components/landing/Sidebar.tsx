@@ -3,13 +3,12 @@ import { NavItem } from '../../types';
 
 const navItems: NavItem[] = [
     { id: 'cofounder', label: 'Helixar', href: '#cofounder' },
-    { id: 'use-cases', label: 'Use cases', href: '#use-cases' },
-    { id: 'product', label: 'Product', href: '#product' },
-    { id: 'command-center', label: 'Command Center', href: '#command-center' },
-    { id: 'agents', label: 'Agents', href: '#agents' },
-    { id: 'integrations', label: 'Integrations', href: '#integrations' },
-    { id: 'results', label: 'Results', href: '#results' },
-    { id: 'blog', label: 'Blog', href: '#blog' },
+    { id: 'use-cases', label: 'System', href: '#use-cases' },
+    { id: 'command-center', label: 'Command', href: '#command-center' },
+    { id: 'integrations', label: 'Workflow', href: '#integrations' },
+    { id: 'reporting', label: 'Results', href: '#reporting' },
+    { id: 'moments', label: 'Use cases', href: '#moments' },
+    { id: 'book', label: 'Book', href: '#book' },
 ];
 
 interface SidebarProps {

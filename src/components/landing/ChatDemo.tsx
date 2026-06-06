@@ -4,23 +4,30 @@ import { motion, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
 
 import { cn } from '@/lib/utils';
+import { BOOKING_URL } from '@/lib/marketing';
 
 type ChatDemoProps = {
     imageVariant?: 'snake' | 'pegasus';
+    ctaHref?: string;
 };
 
 type TypewriterPhase = 'typing' | 'pausing' | 'deleting';
 
 const heroPhrases = [
-    "Turn this week's build log into launch posts",
-    'Write my LinkedIn post about what we shipped this week',
-    'Make this sound like us - not like AI',
+    'Launch this across LinkedIn and X.',
 ];
 
 const snakePhrases = [
-    'Keep my LinkedIn voice, but make it sharper',
-    'Rewrite this like me - not like AI',
-    'Turn this into a founder thread',
+    'Keep LinkedIn and X moving from one campaign brief',
+    'Draft replies with the right tone and guardrails',
+    'Approve posts, reposts, and quote posts before they ship',
+];
+
+const commandStatusCards = [
+    { label: 'Campaign', value: 'Product launch', status: 'Running' },
+    { label: 'Accounts', value: '12 connected', status: 'Active' },
+    { label: 'Approval queue', value: '8 waiting', status: 'Review' },
+    { label: 'Live replies', value: 'LinkedIn + X', status: 'Live' },
 ];
 
 function useTypewriterLoop({
@@ -93,36 +100,88 @@ function useTypewriterLoop({
     };
 }
 
-function TypewriterPrompt({ phrases }: { phrases: string[] }) {
+function CampaignCommandPanel({ phrases }: { phrases: string[] }) {
     const { displayedText, isComplete, showCursor } = useTypewriterLoop({ phrases });
 
     return (
-        <div className="relative flex min-h-[112px] flex-col justify-between sm:min-h-[118px]">
-            <div className="max-w-[34rem] text-[1.08rem] font-medium leading-[1.45] tracking-[-0.01em] text-white/90 sm:text-[1.35rem]">
-                {displayedText}
-                {showCursor ? (
-                    <span className="ml-1 inline-block h-5 w-px translate-y-1 bg-white/75 animate-pulse sm:h-6" />
-                ) : null}
-            </div>
+        <div className="relative">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/45">
+                        Command center
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        <span className="rounded-full border border-white/12 bg-white/10 px-3 py-1 text-xs font-medium text-white/76">
+                            LinkedIn
+                        </span>
+                        <span className="rounded-full border border-white/12 bg-white/10 px-3 py-1 text-xs font-medium text-white/76">
+                            X
+                        </span>
+                        <span className="rounded-full border border-white/12 bg-white/10 px-3 py-1 text-xs font-medium text-white/76">
+                            Replies live
+                        </span>
+                    </div>
+                </div>
 
-            <div className="mt-5 flex justify-end">
                 <span
                     className={cn(
-                        'flex size-9 items-center justify-center rounded-full shadow-sm transition-all duration-300',
+                        'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
                         isComplete
-                            ? 'bg-white text-black group-hover:scale-105'
-                            : 'bg-white/58 text-black/45'
+                            ? 'border-white/18 bg-white text-black'
+                            : 'border-white/12 bg-white/10 text-white/62'
                     )}
-                    aria-label={isComplete ? 'Prompt ready' : 'Prompt typing'}
                 >
-                    <ArrowUp size={16} strokeWidth={3} />
+                    Status: running
                 </span>
+            </div>
+
+            <div className="mt-5 rounded-[22px] border border-white/12 bg-black/20 px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:px-5">
+                <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/38">
+                    Campaign input
+                </div>
+                <div className="mt-2 min-h-[64px] max-w-[36rem] text-[1rem] font-medium leading-[1.45] tracking-[-0.01em] text-white/90 sm:text-[1.25rem]">
+                    {displayedText}
+                    {showCursor ? (
+                        <span className="ml-1 inline-block h-5 w-px translate-y-1 bg-white/75 animate-pulse sm:h-6" />
+                    ) : null}
+                </div>
+
+                <div className="mt-4 flex justify-end">
+                    <span
+                        className={cn(
+                            'flex size-9 items-center justify-center rounded-full shadow-sm transition-all duration-300',
+                            isComplete
+                                ? 'bg-white text-black group-hover:scale-105'
+                                : 'bg-white/58 text-black/45'
+                        )}
+                        aria-label={isComplete ? 'Prompt ready' : 'Prompt typing'}
+                    >
+                        <ArrowUp size={16} strokeWidth={3} />
+                    </span>
+                </div>
+            </div>
+
+            <div className="mt-3 grid grid-cols-2 gap-2">
+                {commandStatusCards.map((item) => (
+                    <div
+                        key={item.label}
+                        className="rounded-2xl border border-white/10 bg-white/[0.075] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.075)] sm:px-3.5 sm:py-3"
+                    >
+                        <div className="flex items-center justify-between gap-3">
+                            <span className="text-[12px] font-medium leading-tight text-white/84 sm:text-[13px]">{item.label}</span>
+                            <span className="rounded-full border border-white/10 bg-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-white/54">
+                                {item.status}
+                            </span>
+                        </div>
+                        <p className="mt-1 text-xs leading-5 text-white/42">{item.value}</p>
+                    </div>
+                ))}
             </div>
         </div>
     );
 }
 
-const ChatDemo: React.FC<ChatDemoProps> = ({ imageVariant }) => {
+const ChatDemo: React.FC<ChatDemoProps> = ({ imageVariant, ctaHref = BOOKING_URL }) => {
     const reduceMotion = useReducedMotion();
     const phrases = useMemo(
         () => (imageVariant === 'snake' ? snakePhrases : heroPhrases),
@@ -136,7 +195,7 @@ const ChatDemo: React.FC<ChatDemoProps> = ({ imageVariant }) => {
                 : undefined;
 
     return (
-        <Link href="/auth/sign-up" className="block w-full">
+        <Link href={ctaHref} className="block w-full">
             <div
                 className={cn(
                     'hero-visual-panel relative w-full cursor-pointer overflow-hidden border border-black/10 group',
@@ -165,7 +224,7 @@ const ChatDemo: React.FC<ChatDemoProps> = ({ imageVariant }) => {
                                 className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.16),rgba(255,255,255,0.045)_42%,rgba(255,255,255,0.012)_72%)]"
                             />
 
-                            <TypewriterPrompt phrases={phrases} />
+                            <CampaignCommandPanel phrases={phrases} />
                         </div>
                     </motion.div>
                 </div>

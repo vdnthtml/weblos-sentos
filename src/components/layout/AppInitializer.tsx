@@ -16,7 +16,7 @@ export function AppInitializer({ children }: { children: React.ReactNode }) {
   const [isInitialized, setIsInitialized] = useState(false);
   const hasChecked = useRef(false);
   const lastPathname = useRef(pathname);
-  const publicRoutes = ['/', '/pricing', '/about', '/terms', '/privacy'];
+  const publicRoutes = ['/', '/pricing', '/about', '/terms', '/privacy', '/how-it-works', '/use-cases', '/book'];
   const isPublicRoute = publicRoutes.includes(pathname || '');
   const isAuthRoute = pathname?.startsWith('/auth');
 

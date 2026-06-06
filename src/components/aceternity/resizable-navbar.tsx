@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import { BOOKING_URL } from "@/lib/marketing";
 
 export const ResizableNavbar = ({
   navItems,
@@ -169,7 +170,7 @@ export const ResizableNavbar = ({
                   Login
                 </button>
               </Link>
-              <Link href="/auth/sign-up">
+              <Link href={BOOKING_URL}>
                 <button 
                   className="rounded-full bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold hover:shadow-lg hover:scale-105 transition-all duration-200"
                   style={{
@@ -177,7 +178,7 @@ export const ResizableNavbar = ({
                     fontSize: 'clamp(0.75rem, 0.95vw, 0.875rem)',
                   }}
                 >
-                  Sign Up
+                  Book a meeting
                 </button>
               </Link>
             </>

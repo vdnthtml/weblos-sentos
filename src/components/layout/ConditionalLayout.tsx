@@ -16,7 +16,7 @@ export function ConditionalLayout({ children }: { children: React.ReactNode }) {
   const hasLoggedRef = useRef(false);
 
   // Public routes and routes with their own layout
-  const publicRoutes = ['/', '/auth', '/auth/sign-in', '/auth/sign-up', '/auth/callback', '/pricing', '/terms', '/privacy'];
+  const publicRoutes = ['/', '/auth', '/auth/sign-in', '/auth/sign-up', '/auth/callback', '/pricing', '/terms', '/privacy', '/how-it-works', '/use-cases', '/book'];
   const customLayoutRoutes = ['/upload', '/dashboard', '/dashboard/history', '/dashboard/settings', '/analysis', '/chat', '/monitoring', '/test-logs', '/onboarding', '/projects', '/demo'];
   const isPublicRoute = publicRoutes.includes(pathname) || pathname.startsWith('/auth/');
   const hasCustomLayout = customLayoutRoutes.some(route => pathname === route || pathname.startsWith(route));
@@ -63,6 +63,5 @@ export function ConditionalLayout({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-
 
 

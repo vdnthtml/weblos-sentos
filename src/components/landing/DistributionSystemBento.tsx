@@ -7,26 +7,43 @@ import { cn } from '@/lib/utils';
 
 const outputCards = [
   {
-    channel: 'LinkedIn',
-    title: 'Build story',
-    detail: 'Founder-led launch post',
+    label: 'LinkedIn post',
+    detail: 'Launch copy ready',
+    status: 'Ready',
   },
   {
-    channel: 'X',
-    title: 'Milestone thread',
-    detail: 'Short launch sequence',
+    label: 'X reply',
+    detail: 'Conversation is live',
+    status: 'Live',
+    dark: true,
   },
   {
-    channel: 'Reddit',
-    title: 'Discussion prompt',
-    detail: 'Community-first angle',
+    label: 'Quote post',
+    detail: 'Approved angle',
+    status: 'Queued',
+  },
+  {
+    label: 'Repost',
+    detail: 'Founder account',
+    status: 'Ready',
+  },
+  {
+    label: 'DM',
+    detail: 'Needs permission',
+    status: 'Review',
+    dark: true,
+  },
+  {
+    label: 'Needs review',
+    detail: 'Sensitive reply',
+    status: 'Hold',
   },
 ];
 
 const reviewRows = [
-  { title: 'LinkedIn build story', status: 'Ready', active: true },
-  { title: 'X milestone thread', status: 'Needs review', active: false },
-  { title: 'Reddit prompt', status: 'Ready', active: true },
+  { title: 'LinkedIn launch post', status: 'Ready', active: true },
+  { title: 'X reply', status: 'Needs review', active: false },
+  { title: 'Founder repost', status: 'Ready', active: true },
 ];
 
 type BentoCardProps = ComponentPropsWithoutRef<'article'> & {
@@ -159,53 +176,79 @@ function Connector({ vertical = false }: { vertical?: boolean }) {
 
 function InputCard() {
   return (
-    <div className="min-w-0 rounded-[26px] border border-black/[0.08] bg-white p-5 shadow-[0_18px_46px_rgba(17,17,16,0.08)] backdrop-blur xl:p-6">
-      <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#b0aeaa]">
-        Input
+    <div className="min-w-0 rounded-[28px] border border-white/55 bg-white/60 p-5 shadow-[0_24px_70px_rgba(17,17,16,0.16),inset_0_1px_0_rgba(255,255,255,0.78)] backdrop-blur-2xl xl:p-6">
+      <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#8b8984]">
+        Campaign brief
       </div>
       <div className="mt-4 font-[var(--font-display)] text-[1.9rem] font-medium leading-[1.05] tracking-[-0.035em] text-[#111110] xl:text-[2.25rem]">
-        Waitlist shipped
+        Product launch
       </div>
       <p className="mt-3 text-sm leading-6 text-[#6f6e69]">
-        One update from the work your team already did.
+        Launch this across LinkedIn and X.
       </p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <MiniPill className="border-white/60 bg-white/54 text-[#56544f] backdrop-blur-xl">Accounts</MiniPill>
+        <MiniPill className="border-white/60 bg-white/54 text-[#56544f] backdrop-blur-xl">Voice</MiniPill>
+        <MiniPill className="border-white/60 bg-white/54 text-[#56544f] backdrop-blur-xl">Rules</MiniPill>
+      </div>
     </div>
   );
 }
 
 function HelixarNode() {
   return (
-    <div className="mx-auto flex h-[6rem] w-[6rem] shrink-0 flex-col items-center justify-center rounded-[28px] border border-[#242421] bg-[#111110] text-white shadow-[0_28px_80px_rgba(17,17,16,0.24)] xl:h-28 xl:w-28 xl:rounded-[32px]">
+    <div className="relative mx-auto flex h-[7rem] w-[7rem] shrink-0 flex-col items-center justify-center rounded-[30px] border border-white/18 bg-neutral-950/90 text-white shadow-[0_30px_90px_rgba(17,17,16,0.36)] backdrop-blur-2xl xl:h-32 xl:w-32 xl:rounded-[34px]">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 rounded-[inherit] bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.16),transparent_48%)]"
+      />
       <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-sm font-medium xl:h-11 xl:w-11 xl:text-base">
         H
       </div>
-      <div className="mt-2 text-sm font-medium tracking-[-0.01em] xl:mt-3 xl:text-[15px]">Helixar</div>
+      <div className="relative mt-2 text-sm font-medium tracking-[-0.01em] xl:mt-3 xl:text-[15px]">Helixar</div>
+      <div className="relative mt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-white/42">running</div>
     </div>
   );
 }
 
 function OutputCard({
-  channel,
-  title,
+  label,
   detail,
+  status,
+  dark = false,
   index,
 }: {
-  channel: string;
-  title: string;
+  label: string;
   detail: string;
+  status: string;
+  dark?: boolean;
   index: number;
 }) {
   return (
     <Reveal index={index}>
-      <div className="min-w-0 rounded-[24px] border border-black/[0.075] bg-white p-4 shadow-[0_16px_42px_rgba(17,17,16,0.065)] backdrop-blur xl:p-5">
+      <div
+        className={cn(
+          'min-w-0 rounded-[24px] border p-4 shadow-[0_20px_58px_rgba(17,17,16,0.14)] backdrop-blur-2xl xl:p-5',
+          dark
+            ? 'border-white/20 bg-neutral-950/90 text-white shadow-[0_24px_70px_rgba(17,17,16,0.28)]'
+            : 'border-white/58 bg-white/62 text-[#111110]'
+        )}
+      >
         <div className="flex items-center justify-between gap-3">
-          <MiniPill className="bg-[#f7f7f5]">{channel}</MiniPill>
-          <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+          <span
+            className={cn(
+              'rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.1em]',
+              dark ? 'border-white/22 bg-white/[0.12] text-white/72' : 'border-white/62 bg-white/48 text-[#77756f]'
+            )}
+          >
+            {status}
+          </span>
+          <span className={cn('h-1.5 w-1.5 rounded-full', dark ? 'bg-white/70' : 'bg-[#111110]')} />
         </div>
-        <div className="mt-3 text-[1.04rem] font-medium leading-6 tracking-[-0.01em] text-[#111110] xl:mt-4 xl:text-[1.12rem]">
-          {title}
+        <div className={cn('mt-3 text-[1.04rem] font-medium leading-6 tracking-[-0.01em] xl:mt-4 xl:text-[1.12rem]', dark ? 'text-white/90' : 'text-[#111110]')}>
+          {label}
         </div>
-        <p className="mt-1 text-sm leading-5 text-[#8b8984]">{detail}</p>
+        <p className={cn('mt-1 text-sm leading-5', dark ? 'text-white/70' : 'text-[#8b8984]')}>{detail}</p>
       </div>
     </Reveal>
   );
@@ -213,40 +256,47 @@ function OutputCard({
 
 function TransformationVisual() {
   return (
-    <div className="relative mt-8 flex flex-1 flex-col justify-center overflow-hidden rounded-[32px] border border-black/[0.08] bg-[linear-gradient(180deg,#ffffff_0%,#f8f8f6_100%)] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] md:mt-10 md:p-8">
+    <div
+      className="relative mt-8 flex flex-1 flex-col justify-center overflow-hidden rounded-[34px] border border-black/[0.08] bg-[#f5f8fd] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.72),0_24px_70px_rgba(17,17,16,0.08)] md:mt-10 md:p-8 lg:p-10"
+      style={{
+        backgroundImage:
+          "linear-gradient(180deg,rgba(255,255,255,0.42),rgba(255,255,255,0.68)),url('/images/helixar-distribution-halftone.jpg')",
+        backgroundPosition: 'center',
+        backgroundSize: 'cover',
+      }}
+    >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(17,17,16,0.045),transparent_35%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(17,17,16,0.10),transparent_34%),radial-gradient(circle_at_12%_18%,rgba(255,255,255,0.36),transparent_28%),linear-gradient(90deg,rgba(255,255,255,0.38),rgba(255,255,255,0.08)_48%,rgba(255,255,255,0.30))]"
       />
 
-      <div className="relative flex min-h-[500px] flex-col justify-center">
-        <div className="mx-auto w-full max-w-[320px]">
+      <div className="relative grid min-h-[520px] grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,0.9fr)_auto_minmax(0,1.35fr)] lg:gap-8 xl:gap-10">
+        <div className="mx-auto w-full max-w-[360px] lg:max-w-none">
           <InputCard />
         </div>
-        <Connector vertical />
-        <HelixarNode />
 
-        <div aria-hidden="true" className="relative mx-auto my-5 hidden h-12 w-full max-w-[520px] sm:block">
-          <div className="absolute left-1/2 top-0 h-12 w-px -translate-x-1/2 bg-[#dededb]" />
-          <div className="absolute bottom-0 left-[16.666%] right-[16.666%] h-px bg-[#dededb]" />
-          <span className="absolute bottom-[-3px] left-[16.666%] h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#111110]" />
-          <span className="absolute bottom-[-3px] left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#111110]" />
-          <span className="absolute bottom-[-3px] left-[83.333%] h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#111110]" />
+        <div className="relative flex items-center justify-center">
+          <div aria-hidden="true" className="absolute left-1/2 top-[-58px] hidden h-[52px] w-px -translate-x-1/2 bg-gradient-to-b from-transparent to-[#111110]/28 lg:block" />
+          <div aria-hidden="true" className="absolute right-full top-1/2 hidden h-px w-16 -translate-y-1/2 bg-gradient-to-l from-[#111110]/30 to-transparent lg:block" />
+          <div aria-hidden="true" className="absolute left-full top-1/2 hidden h-px w-16 -translate-y-1/2 bg-gradient-to-r from-[#111110]/30 to-transparent lg:block" />
+          <HelixarNode />
         </div>
 
-        <div className="my-5 sm:hidden">
+        <div className="lg:hidden">
           <Connector vertical />
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {outputCards.map((output, index) => (
-            <OutputCard key={output.title} {...output} index={index} />
+            <OutputCard key={output.label} {...output} index={index} />
           ))}
         </div>
       </div>
 
-      <div className="relative mt-6 flex justify-center">
-        <MiniPill>SEO + GEO queued</MiniPill>
+      <div className="relative mt-6 flex flex-wrap justify-center gap-2">
+        <MiniPill className="border-white/62 bg-white/54 text-[#56544f] backdrop-blur-xl">Brief in</MiniPill>
+        <MiniPill className="border-white/62 bg-white/54 text-[#56544f] backdrop-blur-xl">Rules applied</MiniPill>
+        <MiniPill className="border-white/62 bg-white/54 text-[#56544f] backdrop-blur-xl">Distribution out</MiniPill>
       </div>
     </div>
   );
@@ -256,9 +306,9 @@ function MainTransformationCard() {
   return (
     <BentoCard
       dominant
-      eyebrow="Transformation"
-      title="One update becomes your distribution system."
-      body="Give Helixar a build log, launch note, or customer insight. It turns it into channel-ready drafts across LinkedIn, X, Reddit, SEO, and GEO."
+      eyebrow="Posts"
+      title="Posts"
+      body="Turn updates, launches, and ideas into channel-ready posts."
       className="min-h-[740px]"
     >
       <TransformationVisual />
@@ -269,23 +319,23 @@ function MainTransformationCard() {
 function VoiceProofCard() {
   return (
     <BentoCard
-      eyebrow="Voice"
-      title="It still sounds like you."
-      body="Helixar learns from your posts, notes, and team updates, so every draft keeps your phrasing, stance, and context."
+      eyebrow="Replies"
+      title="Replies"
+      body="Show up in the right conversations while they are still moving."
       className="min-h-[356px]"
     >
       <div className="mt-7 rounded-[26px] border border-black/[0.075] bg-[#fbfbfa]/95 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_14px_40px_rgba(17,17,16,0.045)]">
         <blockquote className="font-[var(--font-display)] text-[2rem] font-medium leading-[1.08] tracking-[-0.03em] text-[#111110]">
-          &quot;Sounds like us. Ship it.&quot;
+          &quot;Right moment. Right voice.&quot;
         </blockquote>
 
         <div className="mt-5 flex flex-wrap gap-2">
           <MiniPill>Tone matched</MiniPill>
-          <MiniPill>Context included</MiniPill>
+          <MiniPill>Campaign context</MiniPill>
         </div>
 
         <p className="mt-4 text-xs leading-5 text-[#9c9a95]">
-          Learned from posts + team notes
+          Uses team notes.
         </p>
       </div>
     </BentoCard>
@@ -295,9 +345,9 @@ function VoiceProofCard() {
 function ControlProofCard() {
   return (
     <BentoCard
-      eyebrow="Control"
-      title="You approve what ships."
-      body="Review what matters, approve what's ready, and stay focused on building."
+      eyebrow="Approvals"
+      title="Approvals"
+      body="Review sensitive work. Let routine work keep moving."
       className="min-h-[356px]"
     >
       <div className="mt-7 rounded-[26px] border border-black/[0.075] bg-[#fbfbfa]/95 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_14px_40px_rgba(17,17,16,0.045)]">
@@ -324,7 +374,7 @@ function ControlProofCard() {
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-3">
-          <p className="text-xs text-[#9c9a95]">20 min daily pass</p>
+          <p className="text-xs text-[#9c9a95]">Final review</p>
           <div className="flex gap-2">
             <span className="rounded-full bg-[#111110] px-4 py-2 text-xs font-medium text-white">
               Approve
@@ -347,24 +397,22 @@ export default function DistributionSystemBento() {
           Everything running. Nothing manual.
         </h2>
         <p className="mx-auto max-w-[650px] text-[1rem] leading-[1.75] text-[var(--color-text-secondary)] md:text-[1.08rem]">
-          Helixar turns the work your team already does into drafts, approvals, and
-          distribution without turning you into a content manager.
+          One campaign brief becomes posts, replies, reposts, and approvals across every account you connect.
         </p>
       </div>
 
-      <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <Reveal className="lg:col-span-8">
-          <MainTransformationCard />
+      <div className="mt-12">
+        <Reveal>
+          <article className="relative overflow-hidden rounded-[36px] border border-black/[0.08] bg-white/54 p-4 shadow-[0_28px_90px_rgba(17,17,16,0.09)] backdrop-blur-xl md:p-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(17,17,16,0.06),transparent_38%)]"
+            />
+            <div className="relative z-10">
+              <TransformationVisual />
+            </div>
+          </article>
         </Reveal>
-
-        <div className="grid gap-6 lg:col-span-4">
-          <Reveal index={1}>
-            <VoiceProofCard />
-          </Reveal>
-          <Reveal index={2}>
-            <ControlProofCard />
-          </Reveal>
-        </div>
       </div>
     </div>
   );

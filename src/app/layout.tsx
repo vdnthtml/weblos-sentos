@@ -16,9 +16,9 @@ import { DodoProvider } from '@/components/providers/DodoProvider';
 const GA_MEASUREMENT_ID = 'G-1G3MB3PH3Q';
 
 export const metadata: Metadata = {
-  title: 'Helixar - AI Video Analysis Platform for Content Creators',
-  description: 'Helixar uses AI to analyze your YouTube and Instagram videos, providing deep insights on content performance, audience engagement, and optimization tips. Perfect for creators, marketers, and brands.',
-  keywords: ['video analysis', 'AI video', 'YouTube analytics', 'content creator tools', 'video insights', 'Instagram analytics', 'Helixar'],
+  title: 'Helixar - LinkedIn and X Distribution Workflows',
+  description: 'Helixar keeps LinkedIn and X active for teams with coordinated posts, replies, reposts, approvals, campaigns, and reporting.',
+  keywords: ['LinkedIn distribution', 'X distribution', 'campaign workflows', 'approval workflows', 'social media reporting', 'Helixar'],
   authors: [{ name: 'Helixar' }],
   creator: 'Helixar',
   publisher: 'Helixar',
@@ -38,21 +38,21 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://www.helixar.pro',
     siteName: 'Helixar',
-    title: 'Helixar - AI Video Analysis Platform',
-    description: 'AI-powered video content analysis for YouTube and Instagram creators',
+    title: 'Helixar - LinkedIn and X Distribution Workflows',
+    description: 'Coordinated posts, replies, reposts, approvals, campaigns, and reporting for LinkedIn and X.',
     images: [
       {
         url: 'https://www.helixar.pro/logo.png',
         width: 1200,
         height: 630,
-        alt: 'Helixar - AI Video Analysis',
+        alt: 'Helixar - LinkedIn and X Distribution',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Helixar - AI Video Analysis Platform',
-    description: 'AI-powered video content analysis for YouTube and Instagram creators',
+    title: 'Helixar - LinkedIn and X Distribution Workflows',
+    description: 'Coordinated posts, replies, reposts, approvals, campaigns, and reporting for LinkedIn and X.',
     images: ['https://helixar.pro/logo.png'],
   },
   icons: {

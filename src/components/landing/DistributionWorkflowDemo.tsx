@@ -6,37 +6,37 @@ import { motion, useReducedMotion, type MotionProps } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 const workspaceItems = [
-  { title: 'Waitlist announcement', detail: 'Launch context ready' },
-  { title: 'Founder channels', detail: 'LinkedIn, X, Reddit' },
-  { title: 'Review window', detail: '20 min daily pass' },
+  { title: 'Campaign launch', detail: 'Brief approved' },
+  { title: 'Connected accounts', detail: 'LinkedIn, X, team' },
+  { title: 'Review rules', detail: 'Final pass ready' },
 ];
 
 const generatedAssets = [
   {
     channel: 'LinkedIn',
-    title: 'Build story',
-    detail: 'Narrative post with founder context',
+    title: 'Launch post',
+    detail: 'Approved update',
   },
   {
     channel: 'X',
-    title: 'Milestone thread',
-    detail: 'Short launch sequence',
+    title: 'Live reply',
+    detail: 'Reply in motion',
   },
   {
-    channel: 'Reddit',
-    title: 'Discussion prompt',
-    detail: 'Community-first question',
+    channel: 'LinkedIn',
+    title: 'Founder repost',
+    detail: 'Voice matched',
   },
   {
-    channel: 'SEO',
-    title: 'Launch note',
-    detail: 'Search-ready summary',
+    channel: 'X',
+    title: 'Quote post',
+    detail: 'Approved angle',
     muted: true,
   },
   {
-    channel: 'GEO',
-    title: 'Answer snippet',
-    detail: 'AI-search context',
+    channel: 'LinkedIn',
+    title: 'Sales comment',
+    detail: 'Needs review',
     muted: true,
   },
 ];
@@ -176,9 +176,9 @@ function OutputPreview() {
   return (
     <FrostedPanel className="relative flex min-h-[420px] flex-col overflow-hidden p-5 lg:min-h-0 lg:p-6">
       <div className="mb-5 shrink-0">
-        <Label>Generated assets</Label>
+        <Label>Campaign outputs</Label>
         <h4 className="mt-2 font-[var(--font-display)] text-[1.85rem] font-medium leading-[1.08] tracking-[-0.035em] text-[#111110]">
-          Distribution plan ready
+          Distribution ready
         </h4>
       </div>
 

@@ -1,12 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import '../legal.css';
+import { BOOKING_URL } from '@/lib/marketing';
 
 export default function TermsPage() {
-  const router = useRouter();
-
   return (
     <div className="app-container">
       {/* Header */}
@@ -22,20 +20,17 @@ export default function TermsPage() {
           <Link href="/privacy" className="legal-nav-link">Privacy Policy</Link>
         </div>
         <div className="auth-buttons">
-          <Link href="/auth/sign-in" className="btn btn-ghost" style={{ padding: '0.625rem 1.25rem', borderRadius: '1.25rem', fontWeight: 500, fontSize: '0.875rem', cursor: 'pointer', transition: 'all 0.2s ease', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', backgroundColor: 'transparent', color: '#1e293b', textDecoration: 'none' }}>
-            Sign In
-          </Link>
-          <Link href="/auth/sign-up" className="btn btn-primary" style={{ padding: '0.625rem 1.25rem', borderRadius: '1.25rem', fontWeight: 500, fontSize: '0.875rem', cursor: 'pointer', transition: 'all 0.2s ease', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#6366f1', color: 'white', textDecoration: 'none' }}>
-            Sign Up
+          <Link href={BOOKING_URL} className="btn btn-primary" style={{ padding: '0.625rem 1.25rem', borderRadius: '1.25rem', fontWeight: 500, fontSize: '0.875rem', cursor: 'pointer', transition: 'all 0.2s ease', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#111110', color: 'white', textDecoration: 'none' }}>
+            Book a meeting
           </Link>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="legal-content">
+      <main id="main-content" className="legal-content">
         <div className="legal-page-header">
           <h1 className="legal-page-title">Terms of Service</h1>
-          <p className="legal-page-subtitle">Please read these terms carefully before using Helixar's video analysis services.</p>
+          <p className="legal-page-subtitle">Please read these terms carefully before using Helixar's LinkedIn and X campaign workflow services.</p>
         </div>
 
         <div className="legal-container">
@@ -58,13 +53,13 @@ export default function TermsPage() {
               2. Description of Service
             </h2>
             <div className="legal-section-content">
-              <p>Helixar is an AI-powered video analysis platform that provides insights and analytics for YouTube and Instagram videos. Our Service includes:</p>
+              <p>Helixar helps people and teams keep LinkedIn and X active through coordinated campaigns, replies, approvals, workflows, and reporting. Our Service includes:</p>
               <ul>
-                <li>Video content analysis and summarization</li>
-                <li>Engagement metrics and analytics</li>
-                <li>Audience identification and demographics</li>
-                <li>Content recommendations and optimization tips</li>
-                <li>Export functionality for reports and data</li>
+                <li>LinkedIn and X campaign workflow support</li>
+                <li>Posts, replies, reposts, quote posts, and comments</li>
+                <li>Approval rules, account permissions, and review queues</li>
+                <li>Team workflow connections and campaign reporting</li>
+                <li>Exports or summaries for reporting where available</li>
               </ul>
               <p>We reserve the right to modify or discontinue the Service at any time without notice.</p>
             </div>
@@ -251,10 +246,8 @@ export default function TermsPage() {
           <Link href="/terms" className="legal-footer-link">Terms of Service</Link>
           <Link href="/privacy" className="legal-footer-link">Privacy Policy</Link>
         </div>
-        <p>&copy; 2025 Helixar. All rights reserved.</p>
+        <p>&copy; 2026 Helixar. All rights reserved.</p>
       </footer>
     </div>
   );
 }
-
-

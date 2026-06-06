@@ -1,13 +1,11 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import Sidebar from '@/components/landing/Sidebar';
 import MainContent from '@/components/landing/MainContent';
 import { Menu, X } from 'lucide-react';
 
 export default function Home() {
-  const router = useRouter();
   const { isAuthenticated, user, isLoading, logout, login } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('cofounder');
@@ -73,7 +71,7 @@ export default function Home() {
     };
 
     handleOAuthCallback();
-  }, [login, router]);
+  }, [login]);
 
   // Redirect authenticated users to upload page immediately
   useEffect(() => {
@@ -119,10 +117,6 @@ export default function Home() {
     setIsMobileMenuOpen(false);
   };
 
-  const handleOpenPricing = () => {
-    router.push('/pricing');
-  };
-
   return (
     <div className="flex h-screen bg-white text-gray-900 overflow-hidden font-sans selection:bg-yellow-200 selection:text-black">
 
@@ -137,6 +131,7 @@ export default function Home() {
           <button
             onClick={() => setIsMobileMenuOpen(false)}
             className="absolute top-8 right-8 text-gray-900"
+            aria-label="Close navigation menu"
           >
             <X size={24} />
           </button>
@@ -151,6 +146,7 @@ export default function Home() {
         <button
           onClick={() => setIsMobileMenuOpen(true)}
           className="pointer-events-auto bg-white/90 backdrop-blur-sm p-2 rounded-lg shadow-sm border border-gray-200"
+          aria-label="Open navigation menu"
         >
           <Menu size={24} />
         </button>
@@ -159,7 +155,6 @@ export default function Home() {
       {/* Main Content Area */}
       <MainContent
         onSectionChange={handleSectionChange}
-        onOpenPricing={handleOpenPricing}
       />
     </div>
   );
